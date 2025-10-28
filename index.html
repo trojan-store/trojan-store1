@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trojan Store - نظام إدارة المخزون</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: white;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        header {
+            background: linear-gradient(135deg, #000000, #333333);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 3px solid #ff6b35;
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+        
+        .logo {
+            animation: running 2s ease-in-out infinite;
+        }
+        
+        .logo img {
+            height: 80px;
+            width: auto;
+            border-radius: 10px;
+        }
+        
+        @keyframes running {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(5px); }
+        }
+        
+        .store-title {
+            font-size: 2.5em;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ff6b35, #ffa500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 10px rgba(255, 107, 53, 0.3);
+        }
+        
+        .tabs {
+            display: flex;
+            background: rgba(0, 0, 0, 0.8);
+            border-bottom: 2px solid #ff6b35;
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            padding: 15px 25px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 14px;
+            font-weight: 600;
+            color: #ccc;
+            transition: all 0.3s ease;
+            min-width: 130px;
+            text-align: center;
+        }
+        
+        .tab:hover {
+            color: #ff6b35;
+            background: rgba(255, 107, 53, 0.1);
+        }
+        
+        .tab.active {
+            color: #ff6b35;
+            border-bottom: 3px solid #ff6b35;
+            background: rgba(255, 107, 53, 0.15);
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 25px;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .upload-section {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+        }
+        
+        .upload-section h3 {
+            color: #ff6b35;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+        }
+        
+        .branch-data {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .data-table th,
+        .data-table td {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #444;
+        }
+        
+        .data-table th {
+            background: #ff6b35;
+            color: white;
+            font-weight: 600;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 10px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #ff6b35, #ff8c35);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 53, 0.4);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, #ffc107, #ffd54f);
+            color: black;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #dc3545, #e91e63);
+            color: white;
+        }
+        
+        .btn-info {
+            background: linear-gradient(135deg, #17a2b8, #20c997);
+            color: white;
+        }
+        
+        .btn-excel {
+            background: linear-gradient(135deg, #21a366, #33c481);
+            color: white;
+        }
+        
+        .btn-sm {
+            padding: 8px 15px;
+            font-size: 12px;
+            border-radius: 15px;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        
+        .report-section {
+            background: rgba(255, 243, 205, 0.1);
+            border: 2px solid #ff6b35;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        
+        .report-section h3 {
+            color: #ff6b35;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.4em;
+        }
+        
+        .branch-shortage {
+            background: rgba(220, 53, 69, 0.1);
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 8px;
+            border-right: 4px solid #dc3545;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.3); }
+            70% { box-shadow: 0 0 0 10px rgba(220, 53, 69, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
+        }
+        
+        .branch-shortage h4 {
+            color: #dc3545;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+        
+        .shortage-product {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 12px 15px;
+            margin: 8px 0;
+            border-radius: 5px;
+            border-right: 3px solid #dc3545;
+        }
+        
+        .no-shortage {
+            background: rgba(40, 167, 69, 0.1);
+            border: 2px solid #28a745;
+            color: #28a745;
+            padding: 30px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.2em;
+        }
+        
+        .management-section {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .management-section h3 {
+            color: #ff6b35;
+            margin-bottom: 25px;
+            text-align: center;
+            font-size: 1.4em;
+        }
+        
+        .csv-format {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border: 1px solid #ff6b35;
+        }
+        
+        .csv-format h4 {
+            color: #ff6b35;
+            margin-bottom: 10px;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 25px;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .file-input {
+            padding: 15px;
+            border: 2px dashed #ff6b35;
+            border-radius: 10px;
+            background: rgba(255, 107, 53, 0.1);
+            color: white;
+            font-size: 16px;
+            margin: 15px 0;
+            width: 100%;
+            cursor: pointer;
+        }
+        
+        .file-input:hover {
+            background: rgba(255, 107, 53, 0.2);
+        }
+        
+        .branch-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 8px;
+            border: 2px solid #444;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+        }
+
+        .branch-item:hover {
+            border-color: #ff6b35;
+        }
+
+        .branches-list {
+            margin-bottom: 25px;
+        }
+        
+        @media (max-width: 768px) {
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                min-width: 100%;
+                font-size: 13px;
+                padding: 12px;
+            }
+            
+            .actions {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .logo img {
+                height: 60px;
+            }
+            
+            .branch-item {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <div class="logo">
+                    <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #ff6b35, #ffa500); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 14px;">TROJAN</div>
+                </div>
+                <div>
+                    <h1 class="store-title">Trojan Store</h1>
+                    <p>نظام إدارة مخزون الفروع - إصدار Premium</p>
+                </div>
+            </div>
+        </header>
+        
+        <div class="tabs" id="tabsContainer">
+            <!-- التبويبات تضاف ديناميكياً -->
+        </div>
+        
+        <div id="tabContentsContainer">
+            <!-- المحتوى يضاف بالجافاسكريبت -->
+        </div>
+
+        <div class="actions">
+            <button class="btn btn-primary" onclick="saveAllData()">
+                💾 حفظ كل البيانات
+            </button>
+            <button class="btn btn-success" onclick="generateReport()">
+                📊 عرض التقرير
+            </button>
+            <button class="btn btn-warning" onclick="switchToTab('manage-branches')">
+                🏢 إدارة الفروع
+            </button>
+            <button class="btn btn-info" onclick="exportAllData()">
+                📥 تصدير البيانات
+            </button>
+            <button class="btn btn-excel" onclick="exportReportToExcel()">
+                📊 تصدير Excel
+            </button>
+            <button class="btn btn-danger" onclick="clearAllData()">
+                🗑 مسح كل البيانات
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // بيانات التطبيق
+        let appData = JSON.parse(localStorage.getItem('trojanStoreSystem')) || {
+            branches: [
+                { id: 'main-store', name: 'المخزن الرئيسي', type: 'main' },
+                { id: 'branch-2', name: 'فرع المهندسين', type: 'branch' },
+                { id: 'branch-3', name: 'فرع التجمع', type: 'branch' }
+            ],
+            products: [],
+            productCodes: {},
+            branchInventory: {}
+        };
+
+        // تهيئة التطبيق
+        function initializeApp() {
+            initializeInventoryData();
+            renderTabs();
+            renderTabContents();
+            switchToTab('main-store');
+        }
+
+        // تهيئة بيانات المخزون
+        function initializeInventoryData() {
+            appData.branches.forEach(branch => {
+                if (!appData.branchInventory[branch.id]) {
+                    appData.branchInventory[branch.id] = {};
+                }
+            });
+            saveData();
+        }
+
+        // حفظ البيانات
+        function saveData() {
+            localStorage.setItem('trojanStoreSystem', JSON.stringify(appData));
+        }
+
+        // حفظ كل البيانات
+        function saveAllData() {
+            saveData();
+            showNotification('✅ تم حفظ جميع البيانات بنجاح!');
+        }
+
+        // تصدير البيانات
+        function exportAllData() {
+            const dataStr = JSON.stringify(appData, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `trojan-store-backup-${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            showNotification('✅ تم تصدير البيانات بنجاح!');
+        }
+
+        // مسح كل البيانات
+        function clearAllData() {
+            if (confirm('⚠️ هل أنت متأكد من مسح كل البيانات؟\nهذا الإجراء سيحذف كل الفروع والمنتجات ولا يمكن التراجع عنه!')) {
+                localStorage.removeItem('trojanStoreSystem');
+                location.reload();
+            }
+        }
+
+        // دالة تصدير التقرير لـ Excel
+        function exportReportToExcel() {
+            try {
+                showNotification('⏳ جاري إنشاء ملف Excel...');
+                
+                // إنشاء بيانات التقرير
+                const reportData = generateExcelData();
+                
+                // إنشاء ملف Excel
+                const ws = XLSX.utils.json_to_sheet(reportData);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "تقرير المخزون");
+                
+                // حفظ الملف
+                XLSX.writeFile(wb, `تقرير-المخزون-${new Date().toISOString().split('T')[0]}.xlsx`);
+                showNotification('✅ تم تصدير التقرير لملف Excel بنجاح!');
+            } catch (error) {
+                alert('❌ خطأ في تصدير Excel: ' + error.message);
+            }
+        }
+
+        // دالة توليد بيانات Excel
+        function generateExcelData() {
+            const excelData = [];
+            
+            // إضافة عنوان التقرير
+            excelData.push({
+                'الكود': 'تقرير المخزون - Trojan Store',
+                'الصنف': '',
+                'الرصيد': '',
+                'الحالة': '',
+                'التاريخ': new Date().toLocaleDateString('ar-EG')
+            });
+            
+            excelData.push({}); // سطر فارغ
+            
+            // لكل فرع نضيف بياناته
+            appData.branches.forEach((currentBranch) => {
+                if (currentBranch.type === 'branch') {
+                    const missingProducts = findMissingProductsForBranch(currentBranch.id);
+                    
+                    // عنوان الفرع
+                    excelData.push({
+                        'الكود': `🏢 ${currentBranch.name}`,
+                        'الصنف': '',
+                        'الرصيد': '',
+                        'الحالة': missingProducts.length > 0 ? '❌ يحتاج منتجات' : '✅ كامل',
+                        'التاريخ': ''
+                    });
+                    
+                    if (missingProducts.length > 0) {
+                        // إضافة المنتجات المفقودة
+                        missingProducts.forEach(product => {
+                            excelData.push({
+                                'الكود': product.code,
+                                'الصنف': product.name,
+                                'الرصيد': product.quantity,
+                                'الحالة': `مفقود - موجود في المخزن الرئيسي`,
+                                'التاريخ': ''
+                            });
+                        });
+                    } else {
+                        excelData.push({
+                            'الكود': '',
+                            'الصنف': 'لا توجد منتجات مفقودة',
+                            'الرصيد': '',
+                            'الحالة': '✅',
+                            'التاريخ': ''
+                        });
+                    }
+                    
+                    excelData.push({}); // سطر فارغ بين الفروع
+                }
+            });
+            
+            // إضافة إحصائيات
+            const stats = calculateAdvancedStats();
+            excelData.push({
+                'الكود': '📊 الإحصائيات',
+                'الصنف': '',
+                'الرصيد': '',
+                'الحالة': '',
+                'التاريخ': ''
+            });
+            
+            excelData.push({
+                'الكود': 'إجمالي الفروع',
+                'الصنف': stats.totalBranches,
+                'الرصيد': '',
+                'الحالة': '',
+                'التاريخ': ''
+            });
+            
+            excelData.push({
+                'الكود': 'المنتجات المختلفة',
+                'الصنف': stats.totalProducts,
+                'الرصيد': '',
+                'الحالة': '',
+                'التاريخ': ''
+            });
+            
+            excelData.push({
+                'الكود': 'الفروع بها بيانات',
+                'الصنف': stats.branchesWithData,
+                'الرصيد': '',
+                'الحالة': '',
+                'التاريخ': ''
+            });
+            
+            excelData.push({
+                'الكود': 'إجمالي المنتجات المفقودة',
+                'الصنف': stats.totalMissingProducts,
+                'الرصيد': '',
+                'الحالة': '',
+                'التاريخ': ''
+            });
+            
+            return excelData;
+        }
+
+        // عرض التبويبات
+        function renderTabs() {
+            const tabsContainer = document.getElementById('tabsContainer');
+            tabsContainer.innerHTML = '';
+
+            appData.branches.forEach(branch => {
+                const tab = document.createElement('button');
+                tab.className = 'tab';
+                if (branch.type === 'main') {
+                    tab.textContent = `📦 ${branch.name}`;
+                } else {
+                    tab.textContent = `🏢 ${branch.name}`;
+                }
+                tab.onclick = () => switchToTab(branch.id);
+                tabsContainer.appendChild(tab);
+            });
+
+            // إضافة تبويب التقرير وإدارة الفروع
+            const reportTab = document.createElement('button');
+            reportTab.className = 'tab';
+            reportTab.textContent = '📊 التقرير النهائي';
+            reportTab.onclick = () => switchToTab('report');
+            tabsContainer.appendChild(reportTab);
+
+            const manageTab = document.createElement('button');
+            manageTab.className = 'tab';
+            manageTab.textContent = '⚙ إدارة الفروع';
+            manageTab.onclick = () => switchToTab('manage-branches');
+            tabsContainer.appendChild(manageTab);
+        }
+
+        // عرض محتوى التبويبات
+        function renderTabContents() {
+            const contentsContainer = document.getElementById('tabContentsContainer');
+            contentsContainer.innerHTML = '';
+
+            // محتوى الفروع
+            appData.branches.forEach(branch => {
+                const content = document.createElement('div');
+                content.id = branch.id;
+                content.className = 'tab-content';
+                
+                let icon = branch.type === 'main' ? '📦' : '🏢';
+                
+                content.innerHTML = `
+                    <div class="upload-section">
+                        <h3>${icon} ${branch.name}</h3>
+                        <input type="file" class="file-input" accept=".csv" 
+                               onchange="handleBranchCSV('${branch.id}', this.files[0])">
+                        <p>📋 تنسيق الملف: الكود, الصنف, الرصيد</p>
+                        ${branch.type === 'main' ? '<p style="color: #ff6b35; margin-top: 10px;"><strong>ملاحظة:</strong> المخزن الرئيسي هو المرجع للمقارنة مع الفروع</p>' : ''}
+                        <div class="branch-data" id="${branch.id}-data">
+                            ${renderBranchData(branch.id)}
+                        </div>
+                    </div>
+                `;
+                contentsContainer.appendChild(content);
+            });
+
+            // محتوى التقرير
+            const reportContent = document.createElement('div');
+            reportContent.id = 'report';
+            reportContent.className = 'tab-content';
+            reportContent.innerHTML = `
+                <div class="report-section">
+                    <div class="actions" style="justify-content: center; margin-bottom: 20px; flex-wrap: wrap;">
+                        <button class="btn btn-primary btn-sm" onclick="showMissingReport()">❌ المنتجات المفقودة</button>
+                        <button class="btn btn-excel btn-sm" onclick="exportReportToExcel()">📊 تصدير Excel</button>
+                    </div>
+                    <div id="reportContent">
+                        ${generateReportContent()}
+                    </div>
+                </div>
+            `;
+            contentsContainer.appendChild(reportContent);
+
+            // محتوى إدارة الفروع
+            const manageContent = document.createElement('div');
+            manageContent.id = 'manage-branches';
+            manageContent.className = 'tab-content';
+            manageContent.innerHTML = `
+                <div class="management-section">
+                    <h3>🏢 إدارة الفروع</h3>
+                    <div class="csv-format">
+                        <h4>📋 تنسيق ملف CSV المطلوب:</h4>
+                        <p><strong>العمود الأول:</strong> الكود</p>
+                        <p><strong>العمود الثاني:</strong> الصنف</p>
+                        <p><strong>العمود الثالث:</strong> الرصيد</p>
+                    </div>
+                    <div class="branches-list" id="branchesList">
+                        ${renderBranchesManagement()}
+                    </div>
+                    <div class="actions">
+                        <button class="btn btn-success" onclick="addNewBranch()">
+                            ➕ إضافة فرع جديد
+                        </button>
+                        <button class="btn btn-primary" onclick="saveBranchesChanges()">
+                            💾 حفظ التعديلات
+                        </button>
+                        <button class="btn btn-danger" onclick="clearAllBranchesData()">
+                            🗑 مسح كل بيانات الفروع
+                        </button>
+                    </div>
+                </div>
+            `;
+            contentsContainer.appendChild(manageContent);
+        }
+
+        // دالة جديدة: مسح كل بيانات جميع الفروع
+        function clearAllBranchesData() {
+            if (confirm('⚠️ هل أنت متأكد من مسح كل بيانات جميع الفروع؟\nهذا الإجراء سيحذف كل المنتجات من كل الفروع!')) {
+                // مسح بيانات جميع الفروع
+                appData.branches.forEach(branch => {
+                    if (branch.type === 'branch') {
+                        appData.branchInventory[branch.id] = {};
+                    }
+                });
+                
+                saveData();
+                renderTabContents();
+                showNotification('✅ تم مسح كل بيانات الفروع بنجاح!');
+            }
+        }
+
+        // عرض بيانات الفرع
+        function renderBranchData(branchId) {
+            const inventory = appData.branchInventory[branchId] || {};
+            const products = Object.keys(inventory);
+            
+            if (products.length === 0) {
+                return '<p style="text-align: center; color: #888;">لا توجد بيانات مرفوعة بعد</p>';
+            }
+            
+            let html = `
+                <div style="text-align: center; margin-bottom: 15px;">
+                    <button class="btn btn-danger btn-sm" onclick="clearBranchData('${branchId}')">
+                        🗑 مسح كل بيانات هذا الفرع
+                    </button>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>الكود</th>
+                            <th>الصنف</th>
+                            <th>الرصيد</th>
+                            <th>إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            products.forEach(product => {
+                html += `
+                    <tr>
+                        <td>${appData.productCodes[product] || '---'}</td>
+                        <td>${product}</td>
+                        <td>${inventory[product]}</td>
+                        <td>
+                            <button class="btn btn-danger btn-sm" 
+                                    onclick="removeProductFromBranch('${branchId}', '${product.replace(/'/g, "\\'")}')"
+                                    style="padding: 5px 10px; font-size: 11px;">
+                                🗑 حذف
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                    </tbody>
+                </table>
+                <p style="text-align: center; margin-top: 15px; color: #4CAF50;">
+                    عدد المنتجات: ${products.length}
+                </p>
+            `;
+            
+            return html;
+        }
+
+        // دالة مسح كل بيانات فرع
+        function clearBranchData(branchId) {
+            const branch = appData.branches.find(b => b.id === branchId);
+            if (!branch) return;
+            
+            if (confirm(`⚠️ هل أنت متأكد من مسح كل بيانات ${branch.name}؟\nهذا الإجراء لا يمكن التراجع عنه!`)) {
+                // مسح كل منتجات الفرع
+                appData.branchInventory[branchId] = {};
+                
+                saveData();
+                renderTabContents();
+                showNotification(`✅ تم مسح كل بيانات ${branch.name} بنجاح!`);
+            }
+        }
+
+        // دالة حذف منتج معين من فرع
+        function removeProductFromBranch(branchId, productName) {
+            const branch = appData.branches.find(b => b.id === branchId);
+            if (!branch) return;
+            
+            if (confirm(`⚠️ هل تريد حذف "${productName}" من ${branch.name}؟`)) {
+                // حذف المنتج من الفرع
+                delete appData.branchInventory[branchId][productName];
+                
+                saveData();
+                renderTabContents();
+                showNotification(`✅ تم حذف ${productName} من ${branch.name} بنجاح!`);
+            }
+        }
+
+        // عرض إدارة الفروع
+        function renderBranchesManagement() {
+            let html = '';
+            
+            appData.branches.forEach((branch, index) => {
+                html += `
+                    <div class="branch-item">
+                        <div style="flex: 1;">
+                            <strong>${branch.type === 'main' ? '📦 ' : '🏢 '}${branch.name}</strong>
+                            <br>
+                            <small style="color: #ccc;">
+                                عدد المنتجات: ${Object.keys(appData.branchInventory[branch.id] || {}).length}
+                                ${branch.type === 'main' ? ' (المخزن الرئيسي)' : ''}
+                            </small>
+                        </div>
+                        <button class="btn btn-danger btn-sm" onclick="removeBranch(${index})" 
+                                ${branch.type === 'main' || appData.branches.length <= 2 ? 'disabled' : ''}>
+                            🗑 حذف
+                        </button>
+                    </div>
+                `;
+            });
+            
+            return html;
+        }
+
+        // معالجة ملف CSV للفرع - معدلة حسب الترتيب الجديد
+        function handleBranchCSV(branchId, file) {
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    showNotification('⏳ جاري معالجة الملف...');
+                    const csvData = e.target.result;
+                    const importedProducts = processCSVData(csvData);
+                    updateBranchInventory(branchId, importedProducts);
+                    
+                    saveData();
+                    renderTabContents();
+                    showNotification(`✅ تم رفع ${importedProducts.length} منتج بنجاح!`);
+                } catch (error) {
+                    alert('❌ خطأ في معالجة الملف: ' + error.message);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // معالجة بيانات CSV - معدلة حسب الترتيب الجديد
+        function processCSVData(csvText) {
+            const products = [];
+            const lines = csvText.split('\n');
+            
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (line) {
+                    const columns = line.split(',');
+                    if (columns.length >= 3) {
+                        const code = columns[0].trim();
+                        const name = columns[1].trim();
+                        const quantity = parseInt(columns[2]) || 0;
+                        
+                        if (name && name !== 'الصنف' && name !== 'اسم المنتج') {
+                            products.push({
+                                name: name,
+                                code: code,
+                                quantity: quantity
+                            });
+                        }
+                    }
+                }
+            }
+            
+            return products;
+        }
+
+        function updateBranchInventory(branchId, importedProducts) {
+            importedProducts.forEach(imported => {
+                if (!appData.products.includes(imported.name)) {
+                    appData.products.push(imported.name);
+                }
+                
+                // حفظ كود المنتج
+                if (imported.code) {
+                    appData.productCodes[imported.name] = imported.code;
+                }
+                
+                // تحديث المخزون للفرع
+                appData.branchInventory[branchId][imported.name] = imported.quantity;
+            });
+        }
+
+        // تبديل التبويب
+        function switchToTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            const targetTab = document.getElementById(tabId);
+            if (targetTab) {
+                targetTab.classList.add('active');
+            }
+
+            // تفعيل زر التبويب المناسب
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach((tab, index) => {
+                if ((tabId === 'report' && index === appData.branches.length) ||
+                    (tabId === 'manage-branches' && index === appData.branches.length + 1) ||
+                    (appData.branches.some(branch => branch.id === tabId) && 
+                     tab.textContent.includes(appData.branches.find(b => b.id === tabId)?.name))) {
+                    tab.classList.add('active');
+                }
+            });
+
+            if (tabId === 'report') {
+                document.getElementById('reportContent').innerHTML = generateReportContent();
+            }
+        }
+
+        // توليد محتوى التقرير - مقارنة مع المخزن الرئيسي فقط
+        function generateReportContent() {
+            let reportHTML = '';
+            let hasAnyMissingProducts = false;
+
+            const mainStoreInventory = appData.branchInventory['main-store'] || {};
+
+            // لكل فرع (غير المخزن الرئيسي) نعرض المنتجات المفقودة
+            appData.branches.forEach((currentBranch) => {
+                if (currentBranch.type === 'branch') {
+                    const missingProducts = findMissingProductsForBranch(currentBranch.id);
+                    
+                    if (missingProducts.length > 0) {
+                        hasAnyMissingProducts = true;
+                        reportHTML += `
+                            <div class="branch-shortage">
+                                <h4>🏢 ${currentBranch.name}</h4>
+                                <div style="color: #ccc; margin-bottom: 15px; font-size: 14px;">
+                                    ❌ المنتجات المفقودة في هذا الفرع ولكن موجودة في المخزن الرئيسي
+                                </div>
+                        `;
+
+                        // عرض المنتجات المفقودة
+                        missingProducts.forEach(product => {
+                            reportHTML += `
+                                <div class="shortage-product">
+                                    <strong>${product.name}</strong> 
+                                    <span style="color: #888; margin-right: 10px;">(${product.code})</span>
+                                    <br>
+                                    <span style="font-size: 14px;">
+                                        📦 الكمية في المخزن الرئيسي: <strong style="color: #28a745;">${product.quantity}</strong> وحدة
+                                    </span>
+                                </div>
+                            `;
+                        });
+
+                        reportHTML += `</div>`;
+                    } else {
+                        reportHTML += `
+                            <div style="background: rgba(40,167,69,0.1); padding: 20px; margin: 15px 0; border-radius: 8px; text-align: center;">
+                                <h4 style="color: #28a745;">🏢 ${currentBranch.name}</h4>
+                                <p style="color: #28a745; margin: 10px 0;">✅ لا توجد منتجات مفقودة - جميع المنتجات متوفرة</p>
+                            </div>
+                        `;
+                    }
+                }
+            });
+
+            if (!hasAnyMissingProducts) {
+                reportHTML = `
+                    <div class="no-shortage">
+                        🎉 لا توجد منتجات مفقودة في أي فرع! جميع الفروع لديها نفس منتجات المخزن الرئيسي.
+                    </div>
+                `;
+            }
+
+            return reportHTML;
+        }
+
+        // دالة للعثور على المنتجات المفقودة لفرع معين - مقارنة مع المخزن الرئيسي فقط
+        function findMissingProductsForBranch(currentBranchId) {
+            const missingProducts = [];
+            const currentInventory = appData.branchInventory[currentBranchId] || {};
+            const mainStoreInventory = appData.branchInventory['main-store'] || {};
+            
+            // البحث عن المنتجات الموجودة في المخزن الرئيسي وغير موجودة في الفرع الحالي
+            Object.keys(mainStoreInventory).forEach(product => {
+                const currentQty = currentInventory[product] || 0;
+                const mainStoreQty = mainStoreInventory[product] || 0;
+                
+                // إذا المنتج غير موجود في الفرع الحالي تماماً
+                if (currentQty === 0 && mainStoreQty > 0) {
+                    missingProducts.push({
+                        name: product,
+                        code: appData.productCodes[product] || '---',
+                        quantity: mainStoreQty,
+                        sourceBranch: 'المخزن الرئيسي'
+                    });
+                }
+            });
+            
+            return missingProducts;
+        }
+
+        // دوال العرض المختلفة
+        function showMissingReport() {
+            document.getElementById('reportContent').innerHTML = generateReportContent();
+        }
+
+        // تحديث دالة الإحصائيات
+        function calculateAdvancedStats() {
+            const stats = {
+                totalBranches: appData.branches.length,
+                totalProducts: new Set(),
+                branchesWithData: 0,
+                totalMissingProducts: 0
+            };
+            
+            // جمع جميع المنتجات الفريدة
+            appData.branches.forEach(branch => {
+                const inventory = appData.branchInventory[branch.id] || {};
+                Object.keys(inventory).forEach(product => {
+                    stats.totalProducts.add(product);
+                });
+                
+                if (Object.keys(inventory).length > 0) {
+                    stats.branchesWithData++;
+                }
+            });
+            
+            // حساب المنتجات المفقودة في الفروع مقارنة بالمخزن الرئيسي
+            appData.branches.forEach(branch => {
+                if (branch.type === 'branch') {
+                    stats.totalMissingProducts += findMissingProductsForBranch(branch.id).length;
+                }
+            });
+            
+            stats.totalProducts = stats.totalProducts.size;
+            
+            return stats;
+        }
+
+        // إضافة فرع جديد
+        function addNewBranch() {
+            const newBranchName = prompt('أدخل اسم الفرع الجديد:');
+            if (newBranchName && newBranchName.trim()) {
+                const newBranchId = `branch-${Date.now()}`;
+                
+                appData.branches.push({
+                    id: newBranchId,
+                    name: newBranchName.trim(),
+                    type: 'branch'
+                });
+
+                // تهيئة المخزون للفرع الجديد
+                appData.branchInventory[newBranchId] = {};
+
+                saveData();
+                renderTabs();
+                renderTabContents();
+                showNotification('✅ تم إضافة فرع جديد!');
+                switchToTab(newBranchId);
+            }
+        }
+
+        // حذف فرع
+        function removeBranch(index) {
+            const branch = appData.branches[index];
+            
+            if (branch.type === 'main') {
+                alert('⚠️ لا يمكن حذف المخزن الرئيسي!');
+                return;
+            }
+
+            if (appData.branches.length <= 2) {
+                alert('⚠️ يجب أن يكون هناك فرع واحد على الأقل بجانب المخزن الرئيسي!');
+                return;
+            }
+
+            const branchName = branch.name;
+            if (confirm(`⚠️ هل أنت متأكد من حذف "${branchName}"؟\nسيتم حذف جميع بيانات المخزون الخاصة بهذا الفرع.`)) {
+                const branchId = branch.id;
+                
+                // حذف الفرع من المصفوفة
+                appData.branches.splice(index, 1);
+                
+                // حذف بيانات المخزون الخاصة بالفرع
+                delete appData.branchInventory[branchId];
+                
+                saveData();
+                renderTabs();
+                renderTabContents();
+                showNotification('✅ تم حذف الفرع بنجاح!');
+            }
+        }
+
+        function saveBranchesChanges() {
+            saveData();
+            showNotification('✅ تم حفظ التعديلات!');
+        }
+
+        // عرض التقرير
+        function generateReport() {
+            switchToTab('report');
+        }
+
+        // عرض الإشعارات
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // بدء التطبيق
+        initializeApp();
+    </script>
+</body>
+</html>
